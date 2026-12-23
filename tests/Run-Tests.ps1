@@ -1,6 +1,6 @@
-﻿# A motor végponttól végpontig tesztje a mintaprojekteken. Használat: .\tests\Run-Tests.ps1 [-Part node,python,izolacio,tiszta,adatfolyam,szivargas,logika,teves,online]
+﻿# A motor végponttól végpontig tesztje a mintaprojekteken. Használat: .\tests\Run-Tests.ps1 [-Part node,python,izolacio,tiszta,adatfolyam,szivargas,kodlap,logika,teves,online]
 # A részek függetlenek, külön folyamatokban egyszerre is futtathatók. Az „online” rész csomagneveket kérdez le a regiszterektől.
-param([string[]]$Part = @('node', 'python', 'izolacio', 'tiszta', 'adatfolyam', 'szivargas', 'logika', 'teves'))
+param([string[]]$Part = @('node', 'python', 'izolacio', 'tiszta', 'adatfolyam', 'szivargas', 'kodlap', 'logika', 'teves'))
 $cli = Join-Path $PSScriptRoot '..\dist\mantis-cli.exe'; $fx = Join-Path $PSScriptRoot 'fixtures'; $tmp = Join-Path $env:TEMP ('mantis-teszt-' + [guid]::NewGuid().ToString('N').Substring(0, 8)); $script:bad = 0; $script:n = 0; $script:net = $false; $Part = $Part -split ','
 function Test-That($name, $ok) { $script:n++; if (-not $ok) { $script:bad++; if ($env:GITHUB_ACTIONS) { "::error::$name" } }; '{0} {1}' -f $(if ($ok) { '  ok  ' } else { 'HIBA  ' }), $name }
 function Invoke-Mantis($dir, [string[]]$more) { $o = Join-Path $tmp ([guid]::NewGuid().ToString('N')); $a = @('scan', $dir, '--out', $o) + $more; if (-not $script:net) { $a += '--offline' }; $script:text = (& $cli @a) -join "`n"; $script:code = $LASTEXITCODE; $f = Get-ChildItem $o -Recurse -Filter report.json | Select-Object -First 1; $script:html = [IO.File]::ReadAllText(($f.FullName -replace 'json$', 'html')); [IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json }
@@ -61,6 +61,11 @@ $sq = @($r.findings | Where-Object { $_.rule -eq 'sql.injection' -and $_.file -l
 Test-That 'adatbázis: a jól védett tábla és függvény, és a később bekapcsolt RLS nem jelez' (-not ($r.findings | Where-Object { $_.title -match '\b(safe|ok_fn|later)\b' }))
 Test-That 'szivárgás: a titok értéke sehol nem olvasható' (-not (($r | ConvertTo-Json -Depth 9) + $script:html + $script:text).Contains('7Hq2Lx9'))
 Test-That 'kapcsolatok: a környezeti változók és a Supabase a térképen' ((@($r.connections | ForEach-Object target) -contains 'Supabase') -and $r.connections.Count -ge 2)
+}
+if ($Part -contains 'kodlap') {
+# UTF-8 kódlapú konzolnál a bemenet elé került BOM miatt az elemzők nem futottak le; ugyanannyi találat kell, mint a régi kódlapon
+$db = foreach ($cp in 852, 65001) { chcp.com $cp | Out-Null; $sor = foreach ($x in 'adatfolyam', 'adatfolyam-py', 'adatfolyam-tobbnyelv', 'node-hibas', 'python-hibas', 'szivargas') { $r = Invoke-Mantis "$work\$x"; "$x=$(@($r.findings).Count)" }; $sor -join ' ' }
+Test-That "kódlap: UTF-8 konzolon ugyanazok a találatok" ($db[0] -eq $db[1] -and $db[0] -match 'adatfolyam=[1-9]'); if ($db[0] -ne $db[1]) { "      852:   $($db[0])"; "      65001: $($db[1])" }
 }
 if ($Part -contains 'logika') {
 $z = "$work\logika"; $r = Invoke-Mantis $z; $want = @{}; Get-ChildItem $z -Recurse -File | ForEach-Object { $rel = ($_.FullName -split [regex]::Escape('\' + (Split-Path $z -Leaf) + '\'), 2)[1].Replace('\', '/'); $i = 0; foreach ($l in [IO.File]::ReadAllLines($_.FullName)) { $i++; if ($l -match 'RES: ([\w.-]+)') { $want["$($Matches[1]) ${rel}:$i"] = 1 } } }

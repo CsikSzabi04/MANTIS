@@ -49,7 +49,7 @@ namespace Mantis.Core
 
         public Engine()
         {
-            Modules.Add(new DiscoveryModule()); Modules.Add(new DependencyModule()); Modules.Add(new SecretModule()); Modules.Add(new FlowModule()); Modules.Add(new RuleModule()); Modules.Add(new LeakModule()); Modules.Add(new ConfigModule()); Modules.Add(new ConnectionModule()); Modules.Add(new LogicModule()); Modules.Add(new SyntaxModule()); Modules.Add(new DeadFileModule());
+            Modules.Add(new DiscoveryModule()); Modules.Add(new DependencyModule()); Modules.Add(new SecretModule()); Tools.PlainInput(); Modules.Add(new FlowModule()); Modules.Add(new RuleModule()); Modules.Add(new LeakModule()); Modules.Add(new ConfigModule()); Modules.Add(new ConnectionModule()); Modules.Add(new LogicModule()); Modules.Add(new SyntaxModule()); Modules.Add(new DeadFileModule());
         }
 
         public void Cancel() { cancel = true; }

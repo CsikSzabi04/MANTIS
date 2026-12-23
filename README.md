@@ -17,7 +17,7 @@ Csomagold ki egy írható mappába, és indítsd el a `MANTIS.exe`-t. Telepíten
 .\dist\MANTIS.exe           # ablakos program
 .\dist\mantis-cli.exe scan C:\projekt --offline              # parancssor
 .\dist\mantis-cli.exe scan C:\projekt --run --fail-on high   # futtatással; CI-ben 1-es kód magas találatnál
-.\tests\Run-Tests.ps1 -Part node,python,izolacio,tiszta,adatfolyam,szivargas,logika,teves,online
+.\tests\Run-Tests.ps1 -Part node,python,izolacio,tiszta,adatfolyam,szivargas,kodlap,logika,teves,online
 ```
 
 A pontos elemzéshez Node.js (JavaScript/TypeScript, C#, PHP, Java, Go) és Python (Python-kód) kell a gépen. Nélkülük is fut, de ott csak szövegmintákat keres, és ezt a jelentés kiírja.

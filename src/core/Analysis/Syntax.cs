@@ -8,9 +8,9 @@ namespace Mantis.Core
     public class SyntaxModule : IScanModule
     {
         public string Id { get { return "syntax"; } } public string Name { get { return "Szintaxis"; } }
-        const string Py = "import sys,ast,json,warnings\nwarnings.simplefilter('ignore')\nfor p in sys.stdin.buffer.read().decode('utf-8').split('\\n'):\n  if not p: continue\n  try:\n    ast.parse(open(p,'rb').read(),p)\n  except SyntaxError as e: print(json.dumps([p,e.lineno or 0,e.msg]))\n  except OSError: pass\n  except Exception as e: print(json.dumps([p,0,str(e)]))\n";
+        const string Py = "import sys,ast,json,warnings\nwarnings.simplefilter('ignore')\nfor p in sys.stdin.buffer.read().decode('utf-8-sig').split('\\n'):\n  if not p: continue\n  try:\n    ast.parse(open(p,'rb').read(),p)\n  except SyntaxError as e: print(json.dumps([p,e.lineno or 0,e.msg]))\n  except OSError: pass\n  except Exception as e: print(json.dumps([p,0,str(e)]))\n";
         const string Js = @"const fs=require('fs'),vm=require('vm'),m=require('module');process.removeAllListeners('warning');process.on('warning',()=>{});
-for(const p of fs.readFileSync(0,'utf8').split('\n')){if(!p)continue;let s;try{s=fs.readFileSync(p,'utf8')}catch(x){continue}s=s.replace(/^\uFEFF/,'').replace(/^#!.*/,'');let e=null,l=0;
+for(const p of fs.readFileSync(0,'utf8').replace(/^\uFEFF/,'').split('\n')){if(!p)continue;let s;try{s=fs.readFileSync(p,'utf8')}catch(x){continue}s=s.replace(/^\uFEFF/,'').replace(/^#!.*/,'');let e=null,l=0;
 const at=x=>{const k=/:(\d+)\r?\n/.exec(String(x.stack));return k?+k[1]:0};
 if(/\.[mc]?ts$/.test(p)){if(!m.stripTypeScriptTypes)continue;try{m.stripTypeScriptTypes(s,{mode:'transform'})}catch(x){if(x.code==='ERR_INVALID_TYPESCRIPT_SYNTAX'&&!/decorator/i.test(x.message)){e=x;const k=/:(\d+)/.exec(String(x.stack).split('\n')[0]);l=k?+k[1]:0}}}
 else{try{new vm.Script(m.wrap(s),{filename:'f.js'})}catch(x){e=x;l=at(x);if(!/\.cjs$/.test(p)){try{new vm.SourceTextModule(s,{identifier:'f.js'});e=null}catch(y){if(/\b(import|export|await)\b/.test(s)||/\.mjs$/.test(p)){e=y;l=at(y)}}}}

@@ -2,7 +2,7 @@
 # Csak elemez (ast), a projekt kódjából semmi nem fut le. Bemenet (stdin): {files:[{rel,text}]}.
 import sys, json, ast, re, time, warnings
 warnings.simplefilter('ignore'); sys.setrecursionlimit(6000); T0 = time.time()
-inp = json.loads(sys.stdin.buffer.read().decode('utf-8')); MAXS = inp.get('maxMs', 90000) / 1000
+inp = json.loads(sys.stdin.buffer.read().decode('utf-8-sig')); MAXS = inp.get('maxMs', 90000) / 1000
 FN = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda); mods, lines, analyzed = {}, {}, []
 SENS = re.compile(r'^(password|passwd|pwd|jelszo|secret|client_secret|private_key|api_?key|access_token|refresh_token|auth_token|credit_card|card_number|cvv|ssn|pin_code)$', re.I); SENSENV = re.compile(r'(SECRET|PASSWORD|PASSWD|PRIVATE|TOKEN|API_?KEY|DATABASE_URL|_DSN$|CREDENTIAL)', re.I)
 

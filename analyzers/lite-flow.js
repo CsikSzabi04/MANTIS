@@ -5,7 +5,7 @@
 'use strict';
 const T0 = Date.now(); let RAW = '';
 process.stdin.setEncoding('utf8'); process.stdin.on('data', d => RAW += d);
-process.stdin.on('end', () => { let o; try { o = main(JSON.parse(RAW)); } catch (e) { o = { findings: [], files: [], failed: 1, error: String(e && e.stack || e) }; } process.stdout.write(JSON.stringify(o)); });
+process.stdin.on('end', () => { let o; try { o = main(JSON.parse(RAW.replace(/^\uFEFF/, ''))); } catch (e) { o = { findings: [], files: [], failed: 1, error: String(e && e.stack || e) }; } process.stdout.write(JSON.stringify(o)); });
 
 const LANG = { '.php': 'php', '.phtml': 'php', '.cs': 'cs', '.java': 'java', '.go': 'go' };
 const OPS = ['?->', '===', '!==', '??=', '...', '->', '=>', '::', '?.', '.=', '+=', '-=', '??', '==', '!=', '<=', '>=', '&&', '||', '++', '--', ':=', '<<', '>>'];

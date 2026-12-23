@@ -2,7 +2,7 @@
 // Csak elemez: a projekt kódjából semmi nem fut le. Bemenet (stdin): {files:[{rel,text}]}. Kimenet: {findings:[…], files:[elemzett fájlok]}.
 'use strict';
 const ts = require(require('path').join(__dirname, 'typescript', 'typescript.js')), vm = require('vm');
-const K = ts.SyntaxKind, inp = JSON.parse(require('fs').readFileSync(0, 'utf8')), ROOT = '/p/', T0 = Date.now(), MAXMS = inp.maxMs || 90000;
+const K = ts.SyntaxKind, inp = JSON.parse(require('fs').readFileSync(0, 'utf8').replace(/^\uFEFF/, '')) /* UTF-8 kódlapú konzolnál a .NET BOM-ot ír a bemenet elé */, ROOT = '/p/', T0 = Date.now(), MAXMS = inp.maxMs || 90000;
 
 // ---------------------------------------------------------------- fájlok és program
 const texts = new Map(), relOf = new Map(); let tsPaths = null, tsBase = ROOT;

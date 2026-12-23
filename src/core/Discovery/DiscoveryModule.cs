@@ -85,6 +85,11 @@ namespace Mantis.Core
             foreach (string d in path.Split(';')) foreach (string x in new string[] { ".exe", ".cmd", ".bat" }) try { string f = Path.Combine(d.Trim().Trim('"'), name + x); if (d.Trim().Length > 0 && Path.IsPathRooted(f) && File.Exists(f) && new FileInfo(f).Length > 0) return f; } catch { }
             return null;
         }
+        /// <summary>UTF-8 kódlapú konzolnál (chcp 65001, „UTF-8 béta” Windows-beállítás) a .NET BOM-ot írna minden gyermekfolyamat bemenete elé; ezt kapcsolja ki.</summary>
+        public static void PlainInput()
+        {
+            try { if (Console.InputEncoding.GetPreamble().Length == 0) return; System.Text.Encoding e = new System.Text.UTF8Encoding(false); try { Console.InputEncoding = e; } catch (IOException) { typeof(Console).GetField("_inputEncoding", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).SetValue(null, e); } } catch { }
+        }
         public static string Run(string exe, string args, string stdin, int timeoutMs)
         {
             System.Diagnostics.ProcessStartInfo si = new System.Diagnostics.ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = System.Text.Encoding.UTF8, WorkingDirectory = Path.GetTempPath() };
