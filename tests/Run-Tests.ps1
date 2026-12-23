@@ -2,7 +2,7 @@
 # A részek függetlenek, külön folyamatokban egyszerre is futtathatók. Az „online” rész csomagneveket kérdez le a regiszterektől.
 param([string[]]$Part = @('node', 'python', 'izolacio', 'tiszta', 'adatfolyam', 'szivargas', 'logika', 'teves'))
 $cli = Join-Path $PSScriptRoot '..\dist\mantis-cli.exe'; $fx = Join-Path $PSScriptRoot 'fixtures'; $tmp = Join-Path $env:TEMP ('mantis-teszt-' + [guid]::NewGuid().ToString('N').Substring(0, 8)); $script:bad = 0; $script:n = 0; $script:net = $false; $Part = $Part -split ','
-function Test-That($name, $ok) { $script:n++; if (-not $ok) { $script:bad++ }; '{0} {1}' -f $(if ($ok) { '  ok  ' } else { 'HIBA  ' }), $name }
+function Test-That($name, $ok) { $script:n++; if (-not $ok) { $script:bad++; if ($env:GITHUB_ACTIONS) { "::error::$name" } }; '{0} {1}' -f $(if ($ok) { '  ok  ' } else { 'HIBA  ' }), $name }
 function Invoke-Mantis($dir, [string[]]$more) { $o = Join-Path $tmp ([guid]::NewGuid().ToString('N')); $a = @('scan', $dir, '--out', $o) + $more; if (-not $script:net) { $a += '--offline' }; $script:text = (& $cli @a) -join "`n"; $script:code = $LASTEXITCODE; $f = Get-ChildItem $o -Recurse -Filter report.json | Select-Object -First 1; $script:html = [IO.File]::ReadAllText(($f.FullName -replace 'json$', 'html')); [IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json }
 function Test-Rule($r, $rule, $file) { [bool]($r.findings | Where-Object { $_.rule -eq $rule -and (-not $file -or $_.file -eq $file) }) }
 $env:MANTIS_TESZT_TITOK = 'rejtve-kell-maradnia'
@@ -40,7 +40,7 @@ Test-That 'tiszta: nincs közepes vagy súlyosabb találat' (-not ($r.findings |
 if ($Part -contains 'adatfolyam') {
 $kinds = @((Get-Content (Join-Path $PSScriptRoot '..\analyzers\kinds.json') -Raw -Encoding UTF8 | ConvertFrom-Json).kinds | ForEach-Object id)
 foreach ($p in 'adatfolyam', 'adatfolyam-py', 'adatfolyam-tobbnyelv') {
-  $r = Invoke-Mantis "$work\$p"; $want = @{}; Get-ChildItem "$work\$p" -Recurse -File | ForEach-Object { $rel = $_.FullName.Substring("$work\$p".Length + 1).Replace('\', '/'); $i = 0; foreach ($l in [IO.File]::ReadAllLines($_.FullName)) { $i++; if ($l -match 'RES: ([\w.-]+)') { $want["$($Matches[1]) ${rel}:$i"] = 1 } } }
+  $r = Invoke-Mantis "$work\$p"; $want = @{}; Get-ChildItem "$work\$p" -Recurse -File | ForEach-Object { $rel = ($_.FullName -split [regex]::Escape("\$p\"), 2)[1].Replace('\', '/'); $i = 0; foreach ($l in [IO.File]::ReadAllLines($_.FullName)) { $i++; if ($l -match 'RES: ([\w.-]+)') { $want["$($Matches[1]) ${rel}:$i"] = 1 } } }
   $got = @{}; foreach ($x in $r.findings) { if ($kinds -contains $x.rule) { $got["$($x.rule) $($x.file):$($x.line)"] = $x } }
   $miss = @($want.Keys | Where-Object { -not $got.ContainsKey($_) }); $extra = @($got.Keys | Where-Object { -not $want.ContainsKey($_) })
   Test-That "${p}: mind a $($want.Count) megjelölt rés megvan" ($miss.Count -eq 0); if ($miss) { $miss | ForEach-Object { "      hiányzik: $_" } }
@@ -63,7 +63,7 @@ Test-That 'szivárgás: a titok értéke sehol nem olvasható' (-not (($r | Conv
 Test-That 'kapcsolatok: a környezeti változók és a Supabase a térképen' ((@($r.connections | ForEach-Object target) -contains 'Supabase') -and $r.connections.Count -ge 2)
 }
 if ($Part -contains 'logika') {
-$z = "$work\logika"; $r = Invoke-Mantis $z; $want = @{}; Get-ChildItem $z -Recurse -File | ForEach-Object { $rel = $_.FullName.Substring($z.Length + 1).Replace('\', '/'); $i = 0; foreach ($l in [IO.File]::ReadAllLines($_.FullName)) { $i++; if ($l -match 'RES: ([\w.-]+)') { $want["$($Matches[1]) ${rel}:$i"] = 1 } } }
+$z = "$work\logika"; $r = Invoke-Mantis $z; $want = @{}; Get-ChildItem $z -Recurse -File | ForEach-Object { $rel = ($_.FullName -split [regex]::Escape('\' + (Split-Path $z -Leaf) + '\'), 2)[1].Replace('\', '/'); $i = 0; foreach ($l in [IO.File]::ReadAllLines($_.FullName)) { $i++; if ($l -match 'RES: ([\w.-]+)') { $want["$($Matches[1]) ${rel}:$i"] = 1 } } }
 $got = @{}; foreach ($x in $r.findings) { if ($x.rule -like 'logic.*') { $got["$($x.rule) $($x.file):$($x.line)"] = $x } }; $miss = @($want.Keys | Where-Object { -not $got.ContainsKey($_) }); $extra = @($got.Keys | Where-Object { -not $want.ContainsKey($_) })
 Test-That "logika: mind a $($want.Count) megjelölt hiba megvan" ($miss.Count -eq 0); $miss | ForEach-Object { "      hiányzik: $_" }; Test-That 'logika: a helyes párokon nincs jelzés' ($extra.Count -eq 0); $extra | ForEach-Object { "      fölösleges: $_" }
 $ri = Invoke-Mantis "$work\logika-ip"; $ti = @($ri.findings | Where-Object rule -eq 'logic.trust-proxy'); Test-That 'logika: hamisítható IP a korlátozóval egy fájlban' ($ti.Count -eq 1 -and $ti[0].line -eq 3 -and $ti[0].trace[1].line -eq 4)
