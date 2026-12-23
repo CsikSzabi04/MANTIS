@@ -11,6 +11,7 @@ Helyben futó diagnosztikai program: megadsz egy projektmappát, a MANTIS felté
 | [05-adatmodell](05-adatmodell/README.md) | Találat, súlyosság, pontszám, jelentésformátum |
 | [06-lumen](06-lumen/README.md) | Mi jött át a LUMEN-ből, mi változott |
 | [07-utemterv](07-utemterv/README.md) | Mi kész, mi következik |
+| [piaci_programok](piaci_programok/README.md) | Mit tudnak a versenytársak, és hogyan érjük utol őket (terv három AI-ra) |
 
 ## Az út a mappától a jelentésig
 
