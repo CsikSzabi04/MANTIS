@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="hu"><head><title>x</title></head><body>
+<div id="a"></div><div id="b"></div><div id="c"></div>
+<script>
+  const SZOVEG = { hu: 'Szia', en: 'Hi' }, IKON = { r: '<svg></svg>' };
+  document.getElementById('a').innerHTML = '<b>' + SZOVEG.hu + '</b>' + IKON.r;
+  const nev = decodeURIComponent(location.hash.slice(1));
+  document.getElementById('b').innerHTML = 'Üdv, ' + nev; // RES: js.xss
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  document.getElementById('c').innerHTML = 'Üdv, ' + esc(nev);
+  document.getElementById('c').textContent = nev;
+</script>
+</body></html>

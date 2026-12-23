@@ -1,0 +1,1 @@
+{"version":3,"sources":["../src/db.js"],"sourcesContent":["export const jelszo = 1;"],"mappings":"AAAA"}

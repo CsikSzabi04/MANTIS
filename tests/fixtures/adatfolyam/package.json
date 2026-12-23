@@ -1,0 +1,1 @@
+{ "name": "adatfolyam", "private": true, "dependencies": { "express": "^5.1.0", "pg": "^8.0.0", "jsonwebtoken": "^9.0.0", "react": "^19.0.0", "axios": "^1.0.0", "mongodb": "^6.0.0" } }

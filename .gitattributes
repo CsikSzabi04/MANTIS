@@ -1,0 +1,4 @@
+# a fajlok valtozatlanul: a mintaprojektek sorai es a BOM-ok szamitanak
+* -text
+analyzers/typescript/** linguist-vendored
+tests/fixtures/** linguist-vendored

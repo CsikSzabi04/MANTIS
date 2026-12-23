@@ -1,0 +1,2 @@
+[functions.admin-task]
+verify_jwt = false

@@ -1,0 +1,8 @@
+name: ci
+on: issues
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: valaki/eszkoz@main
+      - run: echo "${{ github.event.issue.title }}"

@@ -1,0 +1,11 @@
+import express from 'express';
+import { korlat } from './korlat.js';
+import { readFileSync } from 'node:fs';
+const app = express();
+app.set('trust proxy', 1);
+app.get('/', (req, res) => res.end(req.ip));
+app.set('trust proxy', true);
+app.use(korlat);
+const line = readFileSync('.env', 'utf8').split('\n').find((l) => l.startsWith('SAJAT_API_KEY='));
+export const kulcs = line ? line.slice('SAJAT_API_KEY='.length).trim().split(',')[0].trim() : '';
+app.listen(3000);
