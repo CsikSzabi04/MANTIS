@@ -32,12 +32,12 @@ namespace Mantis.App
     class Shell : Window
     {
         const double WM = 20; static readonly string[] Titles = { "🔍 Vizsgálat", "📡 Élő futás", "📋 Jelentés", "🔌 Kapcsolatok", "📝 Összegzés", "🛠️ Fejlesztői Hub", "💻 Terminál" }, Short = { "vizsgálat", "élő futás", "jelentés", "kapcsolatok", "összegzés", "fejlesztés", "terminál" };
-        readonly string baseDir, data; Session s; ScanView scan; LiveView live; UIElement[] views = new UIElement[7]; List<Button> tabs = new List<Button>(); Grid content; TextBlock title; Border root, shadow; RectangleGeometry clip; Grid handles; int cur; bool max; Rect restore; TermHost term; DateTime termAt; int quick;
+        readonly string baseDir, data; Session s; ScanView scan; LiveView live; ReportView report; UIElement[] views = new UIElement[7]; List<Button> tabs = new List<Button>(); Grid content; TextBlock title; Border root, shadow; RectangleGeometry clip; Grid handles; int cur; bool max; Rect restore; TermHost term; DateTime termAt; int quick;
 
         public Shell(string b, string d)
         {
             baseDir = b; data = d; Title = "MANTIS"; Rect wa = SystemParameters.WorkArea; Width = Math.Min(1080 + 2 * WM, wa.Width); Height = Math.Min(740 + 2 * WM, wa.Height); MinWidth = Math.Min(860 + 2 * WM, Width); MinHeight = Math.Min(580 + 2 * WM, Height); ResizeMode = ResizeMode.CanMinimize; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; WindowStartupLocation = WindowStartupLocation.CenterScreen; FontFamily = new FontFamily("Inter, Segoe UI"); ScrollTheme.Apply(this); ComboTheme.Apply(this); try { Icon = BitmapFrame.Create(new Uri(IOPath.Combine(baseDir, @"assets\Mantis.ico"))); } catch { }
-            s = new Session { DataDir = data, Go = Select, Preview = Preview }; Build(); views[0] = scan = new ScanView(s); views[1] = live = new LiveView(s); views[2] = new ReportView(s); views[3] = new ConnectionsView(s); views[4] = new SummaryView(s); foreach (UIElement v in views) if (v != null) { v.Visibility = Visibility.Collapsed; content.Children.Add(v); } Select(0); SizeChanged += delegate { SetTitle(); };
+            s = new Session { DataDir = data, Go = Select, Preview = Preview }; s.Auri = new AuriHost(s); Build(); views[0] = scan = new ScanView(s); views[1] = live = new LiveView(s); views[2] = report = new ReportView(s); views[3] = new ConnectionsView(s); views[4] = new SummaryView(s); foreach (UIElement v in views) if (v != null) { v.Visibility = Visibility.Collapsed; content.Children.Add(v); } Select(0); SizeChanged += delegate { SetTitle(); };
         }
         void Build()
         {
@@ -54,7 +54,7 @@ namespace Mantis.App
             StackPanel b = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0), IsHitTestVisible = false }; TextBlock m = Ui.Txt("MANTIS", 9.5, Brand.OnAccentBrush, true); m.FontWeight = FontWeights.Bold; b.Children.Add(new Border { CornerRadius = new CornerRadius(4), Background = Brand.B(Brand.Accent), Padding = new Thickness(5, 1, 5, 1), VerticalAlignment = VerticalAlignment.Center, Child = m }); return b;
         }
         Button Dot(Color c, string tip, Action a) { Button b = Ui.Btn("", 0, a); b.Width = b.Height = 12; b.Padding = new Thickness(0); b.Margin = new Thickness(0, 0, 8, 0); b.Background = Brand.B(c); b.Template = Ui.Tpl(6); b.ToolTip = tip; return b; }
-        MenuEntry[] Menu() { List<MenuEntry> l = new List<MenuEntry>(); for (int i = 0; i < Loc.Codes.Length; i++) { string c = Loc.Codes[i]; l.Add(GlassMenu.Check(Loc.Names[i], Loc.Lang == c, delegate { Loc.SetLang(c); MessageBox.Show("A nyelv a következő indításkor vált. Egyelőre a Hub és a Terminál van lefordítva.", "MANTIS"); })); } return new MenuEntry[] { GlassMenu.Check("Mindig felül", Topmost, delegate { Topmost = !Topmost; }), GlassMenu.Item(max ? "Visszaállítás" : "Teljes méret", "dupla kattintás", ToggleMax), GlassMenu.Item("Adatmappa megnyitása", delegate { Ui.Open(data); }), new MenuEntry { Header = "Nyelv", Sub = l }, GlassMenu.Sep(), GlassMenu.Item("Kilépés", Close) }; }
+        MenuEntry[] Menu() { List<MenuEntry> l = new List<MenuEntry>(); for (int i = 0; i < Loc.Codes.Length; i++) { string c = Loc.Codes[i]; l.Add(GlassMenu.Check(Loc.Names[i], Loc.Lang == c, delegate { Loc.SetLang(c); MessageBox.Show("A nyelv a következő indításkor vált. Egyelőre a Hub és a Terminál van lefordítva.", "MANTIS"); })); } return new MenuEntry[] { GlassMenu.Check("Mindig felül", Topmost, delegate { Topmost = !Topmost; }), GlassMenu.Item(max ? "Visszaállítás" : "Teljes méret", "dupla kattintás", ToggleMax), GlassMenu.Item("Auri véleménye…", delegate { Select(2); report.AuriSettings(); }), GlassMenu.Item("Adatmappa megnyitása", delegate { Ui.Open(data); }), new MenuEntry { Header = "Nyelv", Sub = l }, GlassMenu.Sep(), GlassMenu.Item("Kilépés", Close) }; }
         void SetTitle() { if (cur == 6 && term != null) title.Text = term.TitleText; else title.Text = Environment.UserName.ToLower() + " — " + Short[cur] + (s.Report != null && cur < 5 ? " — " + s.Report.Project.Name : ""); }
 
         public void Select(int i)
@@ -73,7 +73,7 @@ namespace Mantis.App
         public void ScanProject(string dir) { Select(0); scan.Scan(dir); }
         public void RunWhenReady() { Action h = null; h = delegate { s.Changed -= h; Dispatcher.BeginInvoke(new Action(live.AutoStart), DispatcherPriority.Background); }; s.Changed += h; }
         public void Shot(string f) { root.UpdateLayout(); RenderTargetBitmap r = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32); DrawingVisual v = new DrawingVisual(); using (DrawingContext c = v.RenderOpen()) c.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, root.ActualWidth, root.ActualHeight)); r.Render(v); PngBitmapEncoder e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(r)); using (FileStream o = File.Create(f)) e.Save(o); }
-        protected override void OnClosed(EventArgs e) { try { live.Shutdown(); } catch { } try { if (term != null) term.Shutdown(); } catch { } base.OnClosed(e); }
+        protected override void OnClosed(EventArgs e) { try { live.Shutdown(); } catch { } try { s.Auri.Stop(); } catch { } try { if (term != null) term.Shutdown(); } catch { } base.OnClosed(e); }
 
         void Drag(object o, MouseButtonEventArgs e) { if (e.ClickCount == 2) ToggleMax(); else if (!max) try { DragMove(); } catch { } }
         void ToggleMax()

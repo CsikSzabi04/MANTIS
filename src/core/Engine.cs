@@ -40,7 +40,7 @@ namespace Mantis.Core
 
     public class Engine
     {
-        public const string Version = "0.3.1";
+        public const string Version = "0.4.0";
         public readonly List<IScanModule> Modules = new List<IScanModule>();
         /// <summary>Modul állapotváltozása: (modul, "run" | "ok" | "error" | "skip").</summary>
         public Action<ModuleResult> ModuleChanged; public Action<string> Progress; volatile bool cancel;

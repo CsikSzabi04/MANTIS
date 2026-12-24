@@ -28,7 +28,7 @@ Feltérképezés → Függőségek → Titkok → Szabályok → Szintaxis → F
 ## Forrásfa
 
 ```
-src/core/      motor (Mantis.Core.dll) – felület nélkül
+src/core/      motor (Mantis.Core.dll) – felület nélkül; benne Ai/: Auri véleménye (alapból kikapcsolva)
 src/cli/       mantis-cli.exe – parancssor, CI
 src/app/       MANTIS.exe – ablak és az öt saját fül
 src/lumen/     a LUMEN-ből áthozott Fejlesztői Hub és Terminál

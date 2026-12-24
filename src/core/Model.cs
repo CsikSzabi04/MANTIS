@@ -35,6 +35,8 @@ namespace Mantis.Core
         public string Also = "";
         /// <summary>Group: közös cím az összegzőben. Attack: hogyan használná ki egy támadó. Proof: élő próbával igazolt bizonyíték.</summary>
         public string Group = "", Attack = "", Proof = ""; public List<TraceStep> Trace = new List<TraceStep>();
+        /// <summary>A nyelvi modell véleménye, ha a felhasználó megkérdezte. Nem változtat a súlyosságon, a sorrenden és a pontszámon.</summary>
+        public Opinion Ai;
 
         public string Where { get { return File.Length == 0 ? "" : Line > 0 ? File + ":" + Line : File; } }
         /// <summary>Sorszámtól független azonosító, hogy két vizsgálat összevethető legyen.</summary>

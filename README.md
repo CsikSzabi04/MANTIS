@@ -17,7 +17,8 @@ Csomagold ki egy írható mappába, és indítsd el a `MANTIS.exe`-t. Telepíten
 .\dist\MANTIS.exe           # ablakos program
 .\dist\mantis-cli.exe scan C:\projekt --offline              # parancssor
 .\dist\mantis-cli.exe scan C:\projekt --run --fail-on high   # futtatással; CI-ben 1-es kód magas találatnál
-.\tests\Run-Tests.ps1 -Part node,python,izolacio,tiszta,adatfolyam,szivargas,kodlap,logika,teves,online
+.\dist\mantis-cli.exe scan C:\projekt --ai 20               # Auri véleménye is (kulcs: MANTIS_AI_KEY)
+.\tests\Run-Tests.ps1 -Part node,python,izolacio,tiszta,adatfolyam,szivargas,kodlap,logika,teves,auri,online
 ```
 
 A pontos elemzéshez Node.js (JavaScript/TypeScript, C#, PHP, Java, Go) és Python (Python-kód) kell a gépen. Nélkülük is fut, de ott csak szövegmintákat keres, és ezt a jelentés kiírja.
@@ -25,6 +26,8 @@ A pontos elemzéshez Node.js (JavaScript/TypeScript, C#, PHP, Java, Go) és Pyth
 Ha a PowerShell letiltja a szkriptet: `powershell -ExecutionPolicy Bypass -File Build.ps1`.
 
 **Mielőtt futtatsz valamit:** az izoláció az írástól véd, az olvasástól és a hálózattól nem. Részletek: [architecture/03-izolacio](https://github.com/CsikSzabi04/MANTIS/blob/main/architecture/03-izolacio/README.md).
+
+**Auri véleménye (alapból kikapcsolva):** a Jelentés fülön egy nyelvi modell második véleményt adhat a biztonsági találatokról. Csak ekkor megy ki kód a gépedről: a találat környezete, kitakart titkokkal, és csak ha rákattintasz. Részletek: [architecture/02-modulok](https://github.com/CsikSzabi04/MANTIS/blob/main/architecture/02-modulok/README.md#auri-véleménye).
 
 Felépítés, döntések, ütemterv: [architecture](https://github.com/CsikSzabi04/MANTIS/blob/main/architecture/README.md).
 

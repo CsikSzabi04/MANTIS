@@ -25,3 +25,4 @@ Mind elhagyható; hiányukat a jelentés kiírja.
 
 - **Python, Node.js:** szintaxis-ellenőrzés (elemzés, nem futtatás).
 - **npm, PyPI, NuGet, OSV.dev:** elavult és sebezhető csomagok. Csak a csomag neve és változata megy ki. Egyedi npm-regiszternél az npm-frissítések lekérdezése kimarad.
+- **AuriGPT (alapból kikapcsolva):** második vélemény a biztonsági találatokról. Az egyetlen hely, ahol kódrészlet hagyja el a gépet, csak külön kérésre és kitakart titkokkal. Részletek: [Auri véleménye](../02-modulok/README.md#auri-véleménye).

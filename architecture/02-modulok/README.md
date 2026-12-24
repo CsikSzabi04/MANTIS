@@ -18,6 +18,29 @@ Minden vizsgáló modul az `IScanModule` felületet valósítja meg (`Id`, `Name
 | Jelentés | `Reporting/Reports.cs` | HTML, Markdown, JSON | – |
 | Összegzés | `Reporting/Summary.cs`, `rules/fixes/fixes.json` | Egy `osszegzes.md`: teendők sorrendben, mivel javítható, rossz és jó kódminta, parancsok, helyek | A minták általánosak, nem a te kódodból készülnek |
 
+## Auri véleménye
+
+Nem vizsgáló modul: a kész jelentés találatairól kér második véleményt egy OpenAI-formájú kiszolgálótól (alapból az AuriGPT). Forrás: `src/core/Ai/`, felület: `src/app/Auri.cs`, parancssor: `--ai`.
+
+| Kérdés | Válasz |
+|---|---|
+| Mikor indul? | Soha nem magától. A felületen be kell kapcsolni és rákattintani, a parancssorban `--ai` kell |
+| Mi megy ki? | Találatonként egy kérés: a leírás, a hibás sor és az adatút környezete, legfeljebb kb. 7000 karakter. A „Mit küld?” gomb pontosan ezt mutatja |
+| Mi nem? | A projekt neve, a `.env` fájlok, és a titkot jelző találatok. A felismert kulcsot, jelszót, e-mail-címet, felhasználónevet és a `.env` értékeit kitakarja. **A kitakarás nem tökéletes** |
+| Hova mehet? | Csak `https://` címre, vagy a saját gépre. Átirányítást nem követ. `--offline` mellett csak a saját gépre |
+| Mit változtat? | Semmit: a súlyosság, a sorrend, a pontszám és a kilépési kód ugyanaz marad, és találat nem tűnik el |
+
+**Pontosság:**
+
+- A „valódi hiba” elsőre elfogadott. A „nem hiba” csak akkor, ha háromból legalább kétszer ezt mondja, és egyszer sem mond ellent.
+- Az állításhoz pontos idézetet kell adnia az elküldött kódból. Ha az idézet nincs benne, a válasz „bizonytalan”.
+- Ha a kiszolgáló gyengébb tartalékmodellre vált, annak a „nem hiba” válasza nem számít.
+- Százalékos biztosságot nem kér: a mérésben a hibás válasz is 95-öt írt.
+
+**Keret:** a válaszokat a kód lenyomatával eltárolja (`dist/data/auri-cache.json`), a változatlan kódra nem kérdez rá újra. Az ingyenes keret miatt lassít, ha kell. Ha a kiszolgáló `auri-scan` modellt is kínál, azt választja, kötött JSON-sémával. Hat párhuzamos kérést csak akkor küld, ha a kulcs percenkénti kerete 20-nál nagyobb.
+
+**A kulcs:** mindenki a sajátját adja meg egyszer. Csak az ő gépén tárolódik, a Windows-fiókjához kötve, titkosítva (`%LOCALAPPDATA%\Lumen\Mantis\auri.json`), ezért új verzió letöltése után is megmarad. A kiadott programban nincs kulcs. A parancssor a `MANTIS_AI_KEY` változót olvassa.
+
 ## Új szabály
 
 Vegyél fel egy elemet valamelyik `rules/*.json` fájlba; újrafordítás nem kell, elég a `Build.ps1` másolása vagy a `dist/rules` szerkesztése.

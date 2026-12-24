@@ -94,6 +94,11 @@ namespace Mantis.Core
         {
             try { foreach (P p in Known) l = p.Rx.Replace(l, delegate (Match m) { return Mask(m.Value); }); l = Jwt.Replace(l, delegate (Match m) { return Mask(m.Value); }); return Generic.Replace(l, delegate (Match m) { return m.Value.Replace(m.Groups[2].Value, Mask(m.Groups[2].Value)); }); } catch (RegexMatchTimeoutException) { return "(kitakarva)"; }
         }
+        /// <summary>Mint a MaskLine, de a titokból semmi sem marad. Az összefűzött értéket (${…}) nem bántja, mert az nem titok, hanem kód.</summary>
+        public static string Strip(string l, string gap)
+        {
+            foreach (P p in Known) l = p.Rx.Replace(l, gap); l = Jwt.Replace(l, gap); return Generic.Replace(l, delegate (Match m) { string v = m.Groups[2].Value; return v.Contains("${") || v[0] == '{' || v[0] == '%' ? m.Value : m.Value.Replace(v, gap); });
+        }
         /// <summary>Az első ismert formájú titok egy szövegben; a nyilvánvaló minták és a nyilvános (anon) kulcsok kimaradnak.</summary>
         public static SecretHit Detect(string t)
         {
@@ -106,7 +111,7 @@ namespace Mantis.Core
             return null;
         }
         static string Payload(Match j) { try { string b = j.Groups[1].Value.Replace('-', '+').Replace('_', '/'); return Encoding.UTF8.GetString(Convert.FromBase64String(b.PadRight((b.Length + 3) / 4 * 4, '='))); } catch { return ""; } }
-        static double Entropy(string s) { Dictionary<char, int> d = new Dictionary<char, int>(); foreach (char c in s) { int n; d.TryGetValue(c, out n); d[c] = n + 1; } double e = 0; foreach (int n in d.Values) { double p = (double)n / s.Length; e -= p * Math.Log(p, 2); } return e; }
+        public static double Entropy(string s) { Dictionary<char, int> d = new Dictionary<char, int>(); foreach (char c in s) { int n; d.TryGetValue(c, out n); d[c] = n + 1; } double e = 0; foreach (int n in d.Values) { double p = (double)n / s.Length; e -= p * Math.Log(p, 2); } return e; }
 
         public string Run(ScanContext c)
         {

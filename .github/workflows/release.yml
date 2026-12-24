@@ -15,7 +15,7 @@ jobs:
         run: .\Build.ps1
       - name: Test
         shell: powershell
-        run: .\tests\Run-Tests.ps1 -Part adatfolyam,szivargas,kodlap,logika,teves
+        run: .\tests\Run-Tests.ps1 -Part adatfolyam,szivargas,kodlap,logika,teves,auri
       - name: Package
         shell: powershell
         run: |

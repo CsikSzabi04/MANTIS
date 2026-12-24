@@ -14,6 +14,10 @@ Adatfolyam C#, PHP, Java és Go kódhoz (könnyített), üzleti és játéklogik
 
 **0.3.1:** második pontossági kör ugyanazon a projekten: köztes jogosultság-ellenőrzések, elszigetelt iframe, útvonalhoz kötött CSP, szövegben lévő kód kihagyása, javított szülőcsomag keresése, az elavult csomag infó.
 
+## Kész (0.4)
+
+Auri véleménye: alapból kikapcsolt második vélemény a biztonsági találatokról egy nyelvi modelltől, kitakart titkokkal. Terv a piaci programok utolérésére.
+
 ## Következő lépések
 
 A részletes terv a [piaci_programok/odavezeto-ut](../piaci_programok/odavezeto-ut/README.md) mappában van: szakaszok, kapuk, és három AI feladatai. A korábbi lista tételei ott ezek:

@@ -20,4 +20,4 @@ Pont = 100 · e^(−súly / 60), így sok hiba esetén sem ragad le nullán. Sú
 
 ## report.json (`schema: 1`)
 
-`root`, `score`, `counts`, `project`, `modules[]`, `findings[]` (benne `trace[]`: az érték útja lépésenként, `attack`: támadási példa), `connections[]`, `review[]` (amit embernek kell átnéznie), `dependencies[]`, `run`. A `findings[].id` nem függ a sorszámtól, így két vizsgálat összevethető.
+`root`, `score`, `counts`, `project`, `modules[]`, `findings[]` (benne `trace[]`: az érték útja lépésenként, `attack`: támadási példa, `ai`: Auri véleménye, ha megkérdezték: `verdict` = `real`, `false` vagy `unsure`), `connections[]`, `review[]` (amit embernek kell átnéznie), `dependencies[]`, `run`. A `findings[].id` nem függ a sorszámtól, így két vizsgálat összevethető.

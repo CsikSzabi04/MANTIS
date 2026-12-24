@@ -19,7 +19,7 @@ namespace Mantis.App
         {
             s = ss; Ui.Rows(this, 0, -1); bar.Children.Add(Ui.Btn("📄 Az .md megnyitása", 1, delegate { if (s.SavedTo.Length > 0) Editors.OpenPath(s, Path.Combine(s.SavedTo, "osszegzes.md")); })); bar.Children.Add(Ui.Btn("💾 Mentés másként…", 0, SaveAs)); bar.Children.Add(Ui.Btn("📋 Az egész másolása", 0, delegate { Clipboard.SetText(Text(true)); })); bar.Margin = new Thickness(0, 0, 0, 6); Children.Add(bar);
             view = new FlowDocumentScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, IsToolBarVisible = false, Background = Brushes.Transparent, FocusVisualStyle = null, SelectionBrush = Brand.B(Brand.Accent) }; Children.Add(Ui.At(view, 1, 0)); empty = Ui.Wrap("Még nincs összegzés. Indíts egy vizsgálatot.", 13, Ui.Muted); empty.Margin = new Thickness(6); Children.Add(Ui.At(empty, 1, 0));
-            s.Changed += delegate { dirty = true; if (IsVisible) Fill(); }; IsVisibleChanged += delegate { if (IsVisible) Fill(); }; Fill();
+            s.Changed += delegate { dirty = true; if (IsVisible) Fill(); }; s.Noted += delegate { dirty = true; if (IsVisible) Fill(); }; IsVisibleChanged += delegate { if (IsVisible) Fill(); }; Fill();
         }
         string Text(bool relative) { return Summary.Write(s.Report, relative, Engine.DefaultRulesDir); }
         void Fill() { if (!dirty) return; dirty = false; bool has = s.Report != null; bar.Visibility = view.Visibility = has ? Visibility.Visible : Visibility.Collapsed; empty.Visibility = has ? Visibility.Collapsed : Visibility.Visible; if (has) view.Document = Markdown.Render(Text(true), Go); }
